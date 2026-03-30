@@ -449,7 +449,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Download sidecar binary
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: cloudmeter-sidecar-debug-linux
           path: sidecar-rs/target/debug/
