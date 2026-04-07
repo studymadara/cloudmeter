@@ -139,6 +139,47 @@ test('second start() call is a no-op', async () => {
   assert.doesNotThrow(() => start({ port }))
 })
 
+// ── GET /api/config ───────────────────────────────────────────────────────────
+
+test('GET /api/config returns null when no key set', async () => {
+  delete process.env.ANTHROPIC_API_KEY
+  delete process.env.OPENAI_API_KEY
+  const port = await startServer()
+  const res = await request(port, 'GET', '/api/config')
+  assert.equal(res.status, 200)
+  assert.equal(JSON.parse(res.body).aiProvider, null)
+})
+
+test('GET /api/config returns anthropic when ANTHROPIC_API_KEY set', async () => {
+  process.env.ANTHROPIC_API_KEY = 'sk-test'
+  delete process.env.OPENAI_API_KEY
+  const port = await startServer()
+  const res = await request(port, 'GET', '/api/config')
+  delete process.env.ANTHROPIC_API_KEY
+  assert.equal(res.status, 200)
+  assert.equal(JSON.parse(res.body).aiProvider, 'anthropic')
+})
+
+test('GET /api/config returns openai when only OPENAI_API_KEY set', async () => {
+  delete process.env.ANTHROPIC_API_KEY
+  process.env.OPENAI_API_KEY = 'sk-test'
+  const port = await startServer()
+  const res = await request(port, 'GET', '/api/config')
+  delete process.env.OPENAI_API_KEY
+  assert.equal(res.status, 200)
+  assert.equal(JSON.parse(res.body).aiProvider, 'openai')
+})
+
+test('GET /api/config anthropic takes precedence over openai', async () => {
+  process.env.ANTHROPIC_API_KEY = 'sk-a'
+  process.env.OPENAI_API_KEY = 'sk-o'
+  const port = await startServer()
+  const res = await request(port, 'GET', '/api/config')
+  delete process.env.ANTHROPIC_API_KEY
+  delete process.env.OPENAI_API_KEY
+  assert.equal(JSON.parse(res.body).aiProvider, 'anthropic')
+})
+
 // ── EADDRINUSE ────────────────────────────────────────────────────────────────
 
 test('EADDRINUSE is silently swallowed', async () => {

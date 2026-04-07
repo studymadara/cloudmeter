@@ -14,3 +14,29 @@ build/
 
 # Claude Code local settings
 .claude/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+clients/python/coverage/
+
+# Node / npm
+node_modules/
+npm-debug.log*
+
+# Rust
+clients/rust/target/
+
+# Playwright
+tests/ui/node_modules/
+tests/ui/test-results/
+tests/ui/playwright-report/
+tests/ui/screenshots/
+
+# Local planning docs — not for version control
+docs/byok-llm-plan.md
+docs/cloudmeter-skill-plan.md

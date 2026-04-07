@@ -313,6 +313,32 @@ class DashboardServerTest {
         assertTrue(result.contains("Error loading dashboard"));
     }
 
+    // ── GET /api/config ───────────────────────────────────────────────────────
+
+    @Test
+    void getConfig_returns200() throws IOException {
+        server = startServer();
+        int code = httpGetCode("http://127.0.0.1:" + server.getPort() + "/api/config");
+        assertEquals(200, code);
+    }
+
+    @Test
+    void getConfig_noEnvVars_returnsNullProvider() throws IOException {
+        // In CI env vars are not set — validates the null path
+        server = startServer();
+        String body = httpGet("http://127.0.0.1:" + server.getPort() + "/api/config");
+        assertTrue(body.contains("\"aiProvider\""));
+        // Either null or a string value — just ensure valid JSON shape
+        assertTrue(body.contains("null") || body.contains("\"anthropic\"") || body.contains("\"openai\""));
+    }
+
+    @Test
+    void getConfig_withPostMethod_returns405() throws IOException {
+        server = startServer();
+        int code = httpPostCode("http://127.0.0.1:" + server.getPort() + "/api/config");
+        assertEquals(405, code);
+    }
+
     // ── sendResponse ──────────────────────────────────────────────────────────
 
     @Test

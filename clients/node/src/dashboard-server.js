@@ -102,6 +102,16 @@ function start(opts = {}) {
       return
     }
 
+    // ── GET /api/config → AI provider detection ───────────────────────────────
+    if (req.method === 'GET' && req.url === '/api/config') {
+      let aiProvider = null
+      if (process.env.ANTHROPIC_API_KEY) aiProvider = 'anthropic'
+      else if (process.env.OPENAI_API_KEY) aiProvider = 'openai'
+      res.writeHead(200, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify({ aiProvider }))
+      return
+    }
+
     res.writeHead(404)
     res.end()
   })

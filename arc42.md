@@ -933,6 +933,42 @@ All data remains local to the JVM process. No external network calls are made. S
 
 ---
 
+### ADR-014: `/api/config` Endpoint for AI Provider Detection
+
+**Status**: Accepted
+
+**Context**: The dashboard HTML is a static file served from the same local port as the cost data. To show or hide the AI chat panel without requiring the user to edit any config file, the dashboard JS needs to know whether an AI API key is available.
+
+**Decision**: All four dashboard servers expose `GET /api/config` returning `{"aiProvider": "anthropic" | "openai" | null}`. The server reads `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` environment variables at request time (not at startup). Anthropic takes precedence. The key value is never returned — only the provider string.
+
+**Rationale**:
+- Zero config for the user: set an env var before running your app, the panel appears automatically
+- No client needs to be modified to enable/disable the feature
+- Reading at request time means the user can set the var and refresh without restarting
+
+**Consequences**: If neither env var is set, `aiProvider` is `null` and the chat toggle is hidden. The endpoint is unauthenticated (consistent with ADR-012 — dashboard is local-only).
+
+---
+
+### ADR-015: LLM Chat Is Browser-Side Only
+
+**Status**: Accepted
+
+**Context**: Adding an AI cost advisor requires calling an LLM API. Options: (a) server-side proxy in each client, (b) browser calling the LLM API directly.
+
+**Decision**: The dashboard JavaScript calls the Anthropic or OpenAI API directly from the browser. No server-side proxy is added to any of the four CloudMeter clients. The API key is stored in `sessionStorage` only (tab lifetime) and is never sent to CloudMeter's dashboard server.
+
+**Rationale**:
+- Zero new server-side dependencies across all four clients (Java, Python, Node.js, Rust)
+- No cost or infrastructure burden on CloudMeter — the user pays only their own LLM provider
+- Privacy is user's choice: the key goes directly from browser to their chosen LLM vendor
+- The dashboard runs on `127.0.0.1` — direct browser-to-API calls are safe for a local dev tool
+- `sessionStorage` scoping means the key is never persisted to disk and is cleared when the tab closes
+
+**Consequences**: Requires the user's browser to be able to reach the LLM API (no air-gapped environments). The Anthropic/OpenAI CORS policy permits direct browser calls with a user-supplied key. The feature is invisible when no env var is set, so users who don't want it see no change.
+
+---
+
 ## 10. Quality Requirements
 
 ### Performance (Agent Overhead)

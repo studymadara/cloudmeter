@@ -84,6 +84,25 @@ async fn main() {
 
 ---
 
+## AI Cost Advisor (optional)
+
+Set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` before starting your app:
+
+```bash
+export ANTHROPIC_API_KEY=sk-ant-...   # or OPENAI_API_KEY=sk-...
+# then start your app as normal
+```
+
+The dashboard shows a **✦ Ask AI** button in the bottom-right corner. Click it to open a chat panel and ask questions grounded in your live cost data:
+
+- *"Which endpoint should I optimize first?"*
+- *"What would caching GET /api/export/pdf save per month at 50k users?"*
+- *"Why is my p95 cost 3× higher than p50 on the users route?"*
+
+Your API key is stored in browser `sessionStorage` only (tab lifetime) and is never sent to CloudMeter — it goes directly from your browser to Anthropic or OpenAI. The button is invisible when no env var is set, so users who don't want the feature see no change.
+
+---
+
 ## Docs
 
 Everything else is in the **[wiki](https://github.com/studymadara/cloudmeter/wiki)**:

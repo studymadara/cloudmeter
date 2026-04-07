@@ -210,6 +210,42 @@ def test_start_twice_is_noop(server_port):
     assert status == 200
 
 
+# ── GET /api/config ───────────────────────────────────────────────────────────
+
+def test_config_no_keys_returns_null(server_port):
+    import os
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY")}
+    with patch.dict("os.environ", env, clear=True):
+        status, data = _json_get(server_port, "/api/config")
+    assert status == 200
+    assert data["aiProvider"] is None
+
+
+def test_config_anthropic_key_returns_anthropic(server_port):
+    with patch.dict("os.environ", {"ANTHROPIC_API_KEY": "sk-test"}):
+        status, data = _json_get(server_port, "/api/config")
+    assert status == 200
+    assert data["aiProvider"] == "anthropic"
+
+
+def test_config_openai_key_returns_openai(server_port):
+    import os
+    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+    env["OPENAI_API_KEY"] = "sk-test"
+    with patch.dict("os.environ", env, clear=True):
+        status, data = _json_get(server_port, "/api/config")
+    assert status == 200
+    assert data["aiProvider"] == "openai"
+
+
+def test_config_anthropic_takes_precedence(server_port):
+    with patch.dict("os.environ", {"ANTHROPIC_API_KEY": "sk-a", "OPENAI_API_KEY": "sk-o"}):
+        status, data = _json_get(server_port, "/api/config")
+    assert status == 200
+    assert data["aiProvider"] == "anthropic"
+
+
 # ── EADDRINUSE ────────────────────────────────────────────────────────────────
 
 def test_eaddrinuse_is_silently_ignored(server_port):

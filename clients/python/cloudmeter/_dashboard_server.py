@@ -135,6 +135,16 @@ def _make_handler(
                 self._send_json({"stats": _camel_stats(stats)})
                 return
 
+            if self.path == "/api/config":
+                if os.environ.get("ANTHROPIC_API_KEY"):
+                    ai_provider = "anthropic"
+                elif os.environ.get("OPENAI_API_KEY"):
+                    ai_provider = "openai"
+                else:
+                    ai_provider = None
+                self._send_json({"aiProvider": ai_provider})
+                return
+
             self.send_response(404)
             self.end_headers()
 

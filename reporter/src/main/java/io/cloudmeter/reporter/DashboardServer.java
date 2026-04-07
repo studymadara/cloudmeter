@@ -64,6 +64,7 @@ public final class DashboardServer {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         server.createContext("/api/projections",     new ProjectionsHandler());
         server.createContext("/api/stats",           new StatsHandler());
+        server.createContext("/api/config",          new ConfigHandler());
         server.createContext("/api/recording/start", new RecordingStartHandler());
         server.createContext("/api/recording/stop",  new RecordingStopHandler());
         server.createContext("/",                    new StaticHandler());
@@ -151,6 +152,22 @@ public final class DashboardServer {
             }
             store.stopRecording();
             sendResponse(exchange, 200, "application/json", "{\"status\":\"stopped\"}");
+        }
+    }
+
+    private static class ConfigHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange exchange) throws IOException {
+            if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendResponse(exchange, 405, "text/plain", "Method Not Allowed");
+                return;
+            }
+            String provider = null;
+            if (System.getenv("ANTHROPIC_API_KEY") != null) provider = "anthropic";
+            else if (System.getenv("OPENAI_API_KEY") != null) provider = "openai";
+            String val = provider == null ? "null" : "\"" + provider + "\"";
+            sendResponse(exchange, 200, "application/json",
+                    "{\"aiProvider\":" + val + "}");
         }
     }
 

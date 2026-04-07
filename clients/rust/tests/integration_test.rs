@@ -1,4 +1,5 @@
 /// Integration tests — spin up a real Axum server, send requests, assert buffer.
+/// Dashboard /api/config tests use CloudMeter::new() which starts the dashboard internally.
 use axum::{routing::get, Router};
 use cloudmeter::{CloudMeter, CloudMeterOptions};
 use std::net::SocketAddr;
@@ -175,3 +176,24 @@ async fn multiple_requests_accumulate() {
     tokio::time::sleep(std::time::Duration::from_millis(50)).await;
     assert_eq!(5, store.get_all().len());
 }
+
+// ── Dashboard /api/config ─────────────────────────────────────────────────────
+
+#[tokio::test]
+async fn config_no_env_returns_null() {
+    std::env::remove_var("ANTHROPIC_API_KEY");
+    std::env::remove_var("OPENAI_API_KEY");
+
+    let _cm = CloudMeter::new(CloudMeterOptions {
+        port: 27100,
+        ..Default::default()
+    });
+    tokio::time::sleep(std::time::Duration::from_millis(60)).await;
+
+    let res = reqwest::get("http://127.0.0.1:27100/api/config")
+        .await
+        .unwrap();
+    let body: serde_json::Value = res.json().await.unwrap();
+    assert_eq!(body["aiProvider"], serde_json::Value::Null);
+}
+

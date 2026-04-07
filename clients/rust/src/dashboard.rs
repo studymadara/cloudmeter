@@ -59,6 +59,7 @@ fn build_router(state: DashboardState) -> Router {
         .route("/", get(serve_dashboard))
         .route("/api/projections", get(get_projections))
         .route("/api/stats", get(get_stats))
+        .route("/api/config", get(get_config))
         .route("/api/recording/start", post(recording_start))
         .route("/api/recording/stop", post(recording_stop))
         .with_state(state)
@@ -108,6 +109,17 @@ async fn get_stats(State(s): State<DashboardState>) -> Response {
     resp.headers_mut()
         .insert("Access-Control-Allow-Origin", "*".parse().unwrap());
     resp
+}
+
+async fn get_config() -> Json<Value> {
+    let provider = if std::env::var("ANTHROPIC_API_KEY").is_ok() {
+        json!("anthropic")
+    } else if std::env::var("OPENAI_API_KEY").is_ok() {
+        json!("openai")
+    } else {
+        json!(null)
+    };
+    Json(json!({ "aiProvider": provider }))
 }
 
 async fn recording_start(State(s): State<DashboardState>) -> Json<Value> {
