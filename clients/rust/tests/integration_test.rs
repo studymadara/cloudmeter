@@ -196,4 +196,3 @@ async fn config_no_env_returns_null() {
     let body: serde_json::Value = res.json().await.unwrap();
     assert_eq!(body["aiProvider"], serde_json::Value::Null);
 }
-

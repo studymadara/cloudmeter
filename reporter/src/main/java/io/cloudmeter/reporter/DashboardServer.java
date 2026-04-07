@@ -21,6 +21,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.Executors;
+import java.util.function.Function;
 
 /**
  * Embedded HTTP dashboard server (ADR-004: in-process, no separate process required).
@@ -37,6 +38,9 @@ import java.util.concurrent.Executors;
 public final class DashboardServer {
 
     static final int DEFAULT_PORT = 7777;
+
+    /** Injectable env reader — override in tests to avoid process env mutation. */
+    static Function<String, String> envReader = System::getenv;
 
     private final MetricsStore     store;
     private final ProjectionConfig config;
@@ -163,8 +167,8 @@ public final class DashboardServer {
                 return;
             }
             String provider = null;
-            if (System.getenv("ANTHROPIC_API_KEY") != null) provider = "anthropic";
-            else if (System.getenv("OPENAI_API_KEY") != null) provider = "openai";
+            if (DashboardServer.envReader.apply("ANTHROPIC_API_KEY") != null) provider = "anthropic";
+            else if (DashboardServer.envReader.apply("OPENAI_API_KEY") != null) provider = "openai";
             String val = provider == null ? "null" : "\"" + provider + "\"";
             sendResponse(exchange, 200, "application/json",
                     "{\"aiProvider\":" + val + "}");

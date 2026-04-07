@@ -333,6 +333,30 @@ class DashboardServerTest {
     }
 
     @Test
+    void getConfig_anthropicKey_returnsAnthropic() throws IOException {
+        DashboardServer.envReader = k -> k.equals("ANTHROPIC_API_KEY") ? "sk-test" : null;
+        try {
+            server = startServer();
+            String body = httpGet("http://127.0.0.1:" + server.getPort() + "/api/config");
+            assertTrue(body.contains("\"anthropic\""));
+        } finally {
+            DashboardServer.envReader = System::getenv;
+        }
+    }
+
+    @Test
+    void getConfig_openaiKey_returnsOpenai() throws IOException {
+        DashboardServer.envReader = k -> k.equals("OPENAI_API_KEY") ? "sk-test" : null;
+        try {
+            server = startServer();
+            String body = httpGet("http://127.0.0.1:" + server.getPort() + "/api/config");
+            assertTrue(body.contains("\"openai\""));
+        } finally {
+            DashboardServer.envReader = System::getenv;
+        }
+    }
+
+    @Test
     void getConfig_withPostMethod_returns405() throws IOException {
         server = startServer();
         int code = httpPostCode("http://127.0.0.1:" + server.getPort() + "/api/config");
