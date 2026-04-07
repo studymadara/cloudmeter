@@ -35,7 +35,6 @@ clients/rust/target/
 tests/ui/node_modules/
 tests/ui/test-results/
 tests/ui/playwright-report/
-tests/ui/screenshots/
 
 # Local planning docs — not for version control
 docs/byok-llm-plan.md
