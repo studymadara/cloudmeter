@@ -12,13 +12,13 @@ http://localhost:7777
 
 ## Overview
 
-![Dashboard with full cost data](../screenshots/02-with-data.png)
+![Dashboard with full cost data](https://raw.githubusercontent.com/studymadara/cloudmeter/develop/tests/ui/screenshots/02-with-data.png)
 
 *Live cost projections for all tracked endpoints at your configured target user count.*
 
 ## Empty state
 
-![Empty dashboard](../screenshots/01-empty.png)
+![Empty dashboard](https://raw.githubusercontent.com/studymadara/cloudmeter/develop/tests/ui/screenshots/01-empty.png)
 
 *Before any recording — click Start Recording, make some requests, and data appears within 5 seconds.*
 
@@ -52,37 +52,37 @@ Rows are sorted by monthly cost, highest first.
 
 ## Recording
 
-![Recording in progress](../screenshots/03-recording.png)
+![Recording in progress](https://raw.githubusercontent.com/studymadara/cloudmeter/develop/tests/ui/screenshots/03-recording.png)
 
 Click **Start Recording** to clear the metrics store and begin accumulating data. Use your app normally, then click **Stop Recording**. Projections remain visible after stopping.
 
 ## Budget alerts
 
-![Budget alert triggered](../screenshots/04-budget-alert.png)
+![Budget alert triggered](https://raw.githubusercontent.com/studymadara/cloudmeter/develop/tests/ui/screenshots/04-budget-alert.png)
 
 When a projected monthly cost exceeds the configured budget threshold, the row is flagged with **⚠ over budget** and the budget alerts card turns red. Set the threshold with the `budget=` option when starting the agent/middleware.
 
 ## Tooltips
 
-![Tooltip visible](../screenshots/05-tooltip.png)
+![Tooltip visible](https://raw.githubusercontent.com/studymadara/cloudmeter/develop/tests/ui/screenshots/05-tooltip.png)
 
 Every column header and summary card has an **ⓘ** icon. Hover it for a plain-English explanation of what the number means and how to act on it.
 
 ## Cost curve explorer
 
-![Slider at midpoint](../screenshots/06-curve-slider.png)
+![Slider at midpoint](https://raw.githubusercontent.com/studymadara/cloudmeter/develop/tests/ui/screenshots/06-curve-slider.png)
 
 Drag the slider to project cost at any user count — 100 to 1,000,000. The readout shows the exact monthly cost and recommended instance at that scale without requiring a restart.
 
 ## Cost variance
 
-![Variance warning](../screenshots/07-variance-warning.png)
+![Variance warning](https://raw.githubusercontent.com/studymadara/cloudmeter/develop/tests/ui/screenshots/07-variance-warning.png)
 
 The variance table shows p50 / p95 / p99 per-request cost for each endpoint. A **⚠ high variance** badge appears when `p95 / p50 > 1.5×` — this usually signals a missing database index, N+1 query, or data-shape issue that makes some requests much more expensive than the median.
 
 ## AI Cost Advisor
 
-![AI chat panel open](../screenshots/08-ai-panel.png)
+![AI chat panel open](https://raw.githubusercontent.com/studymadara/cloudmeter/develop/tests/ui/screenshots/08-ai-panel.png)
 
 Set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` before starting your app and a **✦ Ask AI** button appears in the bottom-right corner. The chat panel sends your live projection data as context so answers are grounded in your actual numbers:
 
@@ -94,7 +94,7 @@ Your API key is stored in `sessionStorage` only (tab lifetime) — it is never s
 
 When no env var is set, the button is hidden and the feature is completely invisible.
 
-![No AI toggle](../screenshots/09-no-ai.png)
+![No AI toggle](https://raw.githubusercontent.com/studymadara/cloudmeter/develop/tests/ui/screenshots/09-no-ai.png)
 
 *Dashboard with no AI provider configured — identical to pre-BYOK behaviour.*
 
